@@ -208,7 +208,7 @@ __EGRISSMAST__
 <div class="kinds" id="kinds"></div>
 
 <h2>Which questionnaire asks which question</h2>
-<p class="sub">One row per questionnaire, one column per EGRISS question, in the order the module asks them. A filled cell means the questionnaire has that question; the colour is the coder's rating of the closest one. Select a cell to read the wording, a column heading for the EGRISS question, or a name for the whole questionnaire.</p>
+<p class="sub">One row per questionnaire, one column per EGRISS question, in the order the module asks them. A filled cell means the questionnaire has that question; the colour is the coder's rating of the closest one. Select a cell to read the wording, a column heading for the EGRISS question, or a name for the whole questionnaire. The <a href="findings.html">testing findings</a> count 19 questions: these 13, a second wording of the first, and five of the related topics.</p>
 <div class="key" id="key"></div>
 <div class="tools"><label>Order rows by <select id="ord"><option value="n">questions asked, most first</option><option value="a">country, A to Z</option><option value="k">who can be identified</option></select></label><label>Find <input id="find" type="search" placeholder="country or survey" autocomplete="off"></label><span id="shown"></span></div>
 <div class="gridwrap"><table class="grid" id="grid"></table></div>
