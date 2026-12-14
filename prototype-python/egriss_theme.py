@@ -182,7 +182,9 @@ CSS = TOKENS + BASE
 NAV = [("map.html", "Step 0 · Evidence"),
        ("questions.html", "Steps 1–6 · Build"),
        ("crosswalk.html", "Option reference"),
-       ("counted-vs-documented.html", "Coverage reference")]
+       ("counted-vs-documented.html", "Coverage reference"),
+       ("compared.html", "Questionnaires compared"),
+       ("findings.html", "Testing · Mock-up")]
 
 
 def masthead(here="", eyebrow="", title="", lede="", home="index.html"):

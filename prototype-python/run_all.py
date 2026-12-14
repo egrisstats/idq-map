@@ -26,6 +26,8 @@ STEPS = [
                                     "(reads the two CSVs above; must run after them)"),
     ("build_allcauses",          "all-causes map"),
     ("build_evidence_map",       "counted vs documented map"),
+    ("build_compared",           "questionnaires compared (reads the portal's joined record)"),
+    ("build_findings",           "testing findings page (mock-up, no data step)"),
     ("build_population_map",     "main population map"),
 ]
 

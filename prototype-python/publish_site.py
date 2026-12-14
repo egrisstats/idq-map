@@ -78,6 +78,19 @@ PAGES = [
      "Where human rights research documents displacement that no statistical "
      "agency counts — the case for keeping options 3 and 7 even where the data look empty.",
      "Open the comparison"),
+    ("idq_questionnaires_compared.html", "compared.html",
+     "Reference — Questionnaires compared",
+     "How 33 questionnaires already used or drafted ask the 13 identification questions: "
+     "which questions each one asks, how close the wording is to the EGRISS question, and "
+     "whether its questions can tell refugees and internally displaced people apart. "
+     "The same record as the EGRISS portal.",
+     "Open the comparison grid"),
+    ("idq_testing_findings.html", "findings.html",
+     "Testing — What cognitive testing found (mock-up)",
+     "The 19 questions as tested in Kenya and Nigeria, the wording changes drafted from "
+     "that testing, and the evidence behind each. A mock-up: the proposed wording has not "
+     "been reviewed or tested, and the Nigeria findings are an unchecked AI draft.",
+     "Open the findings"),
 ]
 # idq_protection_question.html / protection.html was retired: the registration
 # item now lives inline on questions.html (build_questions.py), and its map
