@@ -3,25 +3,26 @@ Questionnaires compared: how surveys already in the field ask the EGRISS
 identification questions.
 
 WHERE THE DATA COMES FROM
-The comparison is the Secretariat's question bank: each identification question
-found in a questionnaire, the EGRISS question it corresponds to, and the coder's
-rating of how close the wording is. That bank is kept outside this repository
-and is already joined, checked and published by the EGRISS portal
-(github.com/mitrovif/egriss-portal). Rather than read the bank a second time
-and risk the two sites disagreeing, this script takes the joined record out of
-the portal's built page. One source, two views.
+data/questionnaires.json in this repository: the 13 EGRISS questions, the
+questionnaires compared, each identification question found in them with the
+coder's rating of how close the wording is, the language-model similarity
+estimate, and where each question is printed in the original questionnaire.
+The crops of the original pages are in data/excerpts/ and are published as
+excerpts/ beside the page.
 
-    IDQ_PORTAL_INDEX=/path/to/egriss-portal/index.html python3 build_compared.py
+This site is where the record is kept. The EGRISS portal
+(github.com/mitrovif/egriss-portal) shows a summary and links here.
 
-With the variable unset it looks for an `egriss-portal` checkout beside this
-repository, and failing that reads the published portal page.
+If the file is missing, the script falls back to the record inside the portal's
+built page (IDQ_PORTAL_INDEX, then an `egriss-portal` checkout beside this
+repository, then the published portal page).
 
-WHAT IS CARRIED OVER, AND WHAT IS NOT
+WHAT IS SHOWN
 Question wording, answer options, the routing note, the coder's rating and note,
-and the language-model similarity estimate (labelled as an estimate, exactly as
-the portal labels it). Scanned questionnaire pages are not copied here: the page
-links to the portal for those. No microdata is involved at any point; this is
-questionnaire metadata only.
+the similarity estimate (labelled as an estimate), and the question as printed:
+a crop of the questionnaire page, or the cells of the original spreadsheet or
+document. No microdata is involved at any point; this is questionnaire metadata
+only.
 
 THE RULE FOR "WHO CAN BE IDENTIFIED"
 route_of() is the portal's routeOf(), line for line. It is worked out from the
@@ -63,7 +64,19 @@ def portal_page():
     return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
 
 
+RECORD = HERE.parent / "data" / "questionnaires.json"
+
+
 def load():
+    """The record, in the shape the rest of the script reads."""
+    if RECORD.exists():
+        print("  record from %s" % RECORD.relative_to(HERE.parent))
+        R = json.loads(RECORD.read_text(encoding="utf-8"))
+        ctry = {}
+        for s, iso in R["survey_country"].items():
+            ctry.setdefault(iso, {"sv": []})["sv"].append(int(s))
+        return {"model": R["model"], "surveys": R["surveys"], "bank": R["bank"],
+                "sim": R["similarity"], "exc": R["excerpts"], "ctry": ctry}
     s = portal_page()
     Q, _ = json.JSONDecoder().raw_decode(s[s.index("Q = {") + 4:])
     return Q
@@ -92,24 +105,31 @@ def data():
     for iso, c in Q["ctry"].items():
         for s in c.get("sv", []):
             sv_iso.setdefault(s, iso)
+    X = Q.get("exc") or {"img": [], "row": {}, "cell": {}, "file": {}}
     rows = []
     for r in Q["bank"]:
         if r[2] not in codes:
             continue
         sim = (Q.get("sim") or {}).get(str(r[12]))
+        k = str(r[12])
+        # the question as printed: [index of a page crop] or [where, cells, file name]
+        pr = ([X["row"][k]] if X["row"].get(k) is not None and X["file"].get(str(r[0]))
+              else X["cell"][k] if X["cell"].get(k) and X["file"].get(str(r[0])) else None)
         rows.append({"s": r[0], "id": r[1], "item": r[2],
                      "al": r[3] if r[3] in ("same", "close", "partial", "different") else "other",
                      "dif": "" if r[4] in ("none", "n.a.") else r[4],
                      "orig": r[5], "lang": r[6], "en": r[7], "draft": bool(r[8]),
                      "opts": r[9], "note": r[10], "who": r[11], "ord": r[12],
-                     "sim": sim})
+                     "sim": sim, "pr": pr})
     surveys = []
     for i, (place, name) in enumerate(Q["surveys"]):
         asked = {x["item"] for x in rows if x["s"] == i}
         surveys.append({"place": place, "name": name, "iso": sv_iso.get(i, ""),
                         "kind": route_of(asked)})
+    for i, s in enumerate(surveys):
+        s["file"] = (X["file"].get(str(i)) or [""])[0]
     return {"model": model, "related": [{"code": c, "title": t} for c, t in RELATED],
-            "surveys": surveys, "rows": rows}
+            "surveys": surveys, "rows": rows, "img": X["img"]}
 
 
 PAGE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -183,6 +203,10 @@ tr.dim{opacity:.28}
 .ref{background:var(--egriss-tint);border-left:3px solid var(--egriss-blue);border-radius:0 6px 6px 0;padding:10px 14px;margin:10px 0 14px;font-size:14px}
 .ref small{display:block;color:var(--egriss-muted);font-size:12.5px;margin-top:4px}.ref ol{margin:6px 0 0;padding-left:20px;font-size:13.5px}
 .qq{border-top:1px solid var(--egriss-line);padding:12px 0}
+.prt{margin:10px 0 4px}.prt img{max-width:100%;height:auto;display:block;border:1px solid var(--egriss-line);border-radius:6px;background:#fff}
+.prt figcaption,.prn{font-size:12px;color:var(--egriss-muted);margin:5px 0 0}
+.prt .tw{overflow-x:auto}.prt table{border-collapse:collapse;font-size:13px;background:#fff}
+.prt td,.prt th{border:1px solid var(--egriss-line);padding:4px 8px;text-align:left;vertical-align:top;font-weight:400}.prt th{font-weight:600;background:var(--egriss-tint)}
 .qq .hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:5px;font-size:13px}
 .qq .hd code{font:600 12px var(--font-mono);background:var(--egriss-tint);border:1px solid var(--egriss-line);border-radius:4px;padding:1px 6px}
 .pill{font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--egriss-line);color:var(--egriss-ink);white-space:nowrap}
@@ -225,7 +249,8 @@ __EGRISSMAST__
 <li>The similarity percentage, where shown, is an estimate by a language model and has not been reviewed. The coder's rating is the one used in the grid.</li>
 <li>&ldquo;Who can be identified&rdquo; follows from which questions are present. It does not say the questionnaire was designed for that purpose, or that it produces a correct count.</li>
 <li>A questionnaire that does not ask a question may still cover the topic another way, for example through the sampling frame or a registration list.</li>
-<li>Scanned questionnaire pages and the country maps are in the <a href="https://mitrovif.github.io/egriss-portal/#idq">EGRISS portal</a>, which uses the same record.</li>
+<li>Where the original questionnaire is in our files, each question is also shown as printed: a crop of the page, or the cells of the original spreadsheet or document. Open a questionnaire by its name to see them.</li>
+<li>The country maps are in the <a href="https://mitrovif.github.io/egriss-portal/#idq">EGRISS portal</a>, which shows a summary of this record and links here.</li>
 </ul>
 </div>
 __EGRISSFOOT__
@@ -287,19 +312,25 @@ function refBox(c){const m=c.m;return m?`<div class="ref"><b>EGRISS question ${c
  :`<div class="ref"><b>${esc(c.title)}</b><small>A related topic, not one of the 13 questions of the module.</small></div>`}
 function simHtml(r){const v=r.sim;if(!v)return '';const pct=Math.round((v[0]+v[1]+v[2]+v[3])/12*100),N=['concept','who is asked','answer options','time and place'];
  return `<div class="sim"><b>${pct}%</b> similar to the EGRISS question, estimated by a language model and not reviewed (${N.map((n,k)=>n+' '+v[k]+' of 3').join(', ')}).${v[4]?' '+esc(v[4])+(/[.!?]$/.test(v[4])?'':'…'):''}</div>`}
-function qHtml(r,showSurvey,showItem){const s=D.surveys[r.s],c=COLS.find(x=>x.code===r.item);
+/* the question as printed: a crop of the original page, or the cells of the original file */
+function printed(r,seen){const p=r.pr,f=D.surveys[r.s].file;if(!p)return '';
+ if(p.length===1){const g=D.img[p[0]],pg=g[3]?'page '+g[3]:'';
+  if(seen){if(seen.has(p[0]))return `<p class="prn">As printed: in the excerpt above${pg?' ('+pg+')':''}</p>`;seen.add(p[0])}
+  return `<figure class="prt"><a href="${esc(g[0])}" target="_blank" rel="noopener" title="Open the excerpt at full size"><img loading="lazy" src="${esc(g[0])}" width="${g[1]}" height="${g[2]}" alt="The question as printed in the questionnaire${pg?', '+pg:''}"></a><figcaption>As printed · ${esc(g[4]||f)}${pg?' · '+pg:''}</figcaption></figure>`}
+ return `<figure class="prt"><div class="tw"><table>${p[1].map((row,n)=>`<tr>${row.map(c=>n?`<td>${esc(c).replace(/\n/g,'<br>')}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div><figcaption>As written in the file · ${esc(p[2]||f)}${p[0]?' · '+esc(p[0]):''}</figcaption></figure>`}
+function qHtml(r,showSurvey,showItem,seen){const s=D.surveys[r.s],c=COLS.find(x=>x.code===r.item);
  return `<div class="qq"><div class="hd">${showSurvey?`<button type="button" class="lk" data-row="${r.s}">${esc(s.place)} · ${esc(s.name)}</button>`:''}${showItem?`<button type="button" class="lk" data-col="${r.item}">${c.rel?'':c.n+'. '}${esc(c.title)}</button>`:''}<code>${esc(r.id)}</code><span class="pill"><i class="sw ${r.al}" style="display:inline-grid;width:14px;height:14px;font-size:8.5px;vertical-align:-2px;margin-right:5px">${ALL[r.al]}</i>${ALN[r.al]}</span>${r.dif?`<span class="pill">differs in: ${esc(DIFN[r.dif]||r.dif)}</span>`:''}</div>
   <p class="orig" lang="${esc(r.lang)}">${esc(r.orig)}</p>${r.en&&r.lang!=='en'?`<p class="en">In English${r.draft?' (draft translation)':''}: ${esc(r.en)}</p>`:''}
-  <dl>${r.opts?`<dt>Answer options</dt><dd>${esc(r.opts)}</dd>`:''}${r.who?`<dt>Who is asked</dt><dd>${esc(r.who)}</dd>`:''}${r.note?`<dt>Coder's note</dt><dd>${esc(r.note)}</dd>`:''}</dl>${simHtml(r)}</div>`}
+  <dl>${r.opts?`<dt>Answer options</dt><dd>${esc(r.opts)}</dd>`:''}${r.who?`<dt>Who is asked</dt><dd>${esc(r.who)}</dd>`:''}${r.note?`<dt>Coder's note</dt><dd>${esc(r.note)}</dd>`:''}</dl>${printed(r,seen)}${simHtml(r)}</div>`}
 function show(html){const d=$('detail');d.innerHTML=html+'<p style="margin:10px 0 0"><button type="button" class="lk" data-close="1">Close</button></p>';d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'nearest'});d.focus({preventScroll:true})}
 function openCell(key){const [i,code]=key.split('|'),s=D.surveys[+i],c=COLS.find(x=>x.code===code),a=by[key]||[];sel=key;grid();
  show(`<p class="eyb">${esc(s.place)} · ${esc(s.name)}</p><h3>${c.rel?'':c.n+'. '}${esc(c.title)}</h3>${refBox(c)}<p class="note" style="margin:0">${a.length} question${a.length===1?'':'s'} in this questionnaire on this topic.</p>${a.map(r=>qHtml(r)).join('')}`)}
 function openCol(code){const c=COLS.find(x=>x.code===code),a=D.rows.filter(r=>r.item===code).sort((x,y)=>RANK[x.al]-RANK[y.al]||x.s-y.s),n=new Set(a.map(r=>r.s)).size;sel=null;grid();
  show(`<p class="eyb">${c.rel?'Related topic':'EGRISS question '+c.n+' of '+D.model.length}</p><h3>${esc(c.title)}</h3>${refBox(c)}<p class="note" style="margin:0">Asked by ${n} of ${NS} questionnaires${a.length>n?', in '+a.length+' questions':''}. Closest wording first.</p>${a.map(r=>qHtml(r,true)).join('')}`)}
 function openRow(i){const s=D.surveys[i],a=D.rows.filter(r=>r.s===i).sort((x,y)=>x.ord-y.ord),miss=D.model.filter(m=>!by[i+'|'+m.code]);sel=null;grid();
- show(`<p class="eyb">${esc(s.place)}</p><h3>${esc(s.name)}</h3><p class="note" style="margin:4px 0 0"><b style="color:var(--egriss-ink)">${KIND[s.kind][0]}.</b> ${KIND[s.kind][1]} Asks ${nAsked(i)} of the ${D.model.length} EGRISS questions.${miss.length?' Not asked: '+miss.map(m=>esc(m.title)).join(', ')+'.':''}</p><p class="note" style="margin:6px 0 0">Its identification questions, in the order they are asked.</p>${a.map(r=>qHtml(r,false,true)).join('')}`)}
+ show(`<p class="eyb">${esc(s.place)}</p><h3>${esc(s.name)}</h3><p class="note" style="margin:4px 0 0"><b style="color:var(--egriss-ink)">${KIND[s.kind][0]}.</b> ${KIND[s.kind][1]} Asks ${nAsked(i)} of the ${D.model.length} EGRISS questions.${miss.length?' Not asked: '+miss.map(m=>esc(m.title)).join(', ')+'.':''}</p><p class="note" style="margin:6px 0 0">Its identification questions, in the order they are asked.</p>${(seen=>a.map(r=>qHtml(r,false,true,seen)).join(''))(new Set())}`);history.replaceState(null,'','#q='+i)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cell],[data-col],[data-row],[data-close]');if(!t)return;
- if(t.dataset.close){$('detail').hidden=true;sel=null;grid();return}
+ if(t.dataset.close){$('detail').hidden=true;sel=null;grid();history.replaceState(null,'',location.pathname+location.search);return}
  if(t.dataset.cell)openCell(t.dataset.cell);else if(t.dataset.col)openCol(t.dataset.col);else openRow(+t.dataset.row)});
 
 /* by question */
@@ -307,6 +338,8 @@ $('bq').innerHTML=COLS.map((c,k)=>{const cnt={};AL.forEach(a=>cnt[a]=0);let n=0;
  return (k===0?'<div class="h">The 13 EGRISS questions</div>':k===D.model.length?'<div class="h">Related topics</div>':'')+`<button type="button" class="t" data-col="${c.code}"><i>${c.rel?'':c.n}</i>${esc(c.title)}</button><div class="b" role="img" aria-label="${n} of ${NS} questionnaires: ${AL.filter(a=>cnt[a]).map(a=>ALN[a]+' '+cnt[a]).join(', ')||'none'}">${AL.filter(a=>cnt[a]).map(a=>`<i style="width:${cnt[a]/NS*100}%;background:var(--c-${a})" title="${ALN[a]}: ${cnt[a]}"></i>`).join('')}</div><span class="n">${n} of ${NS}</span>`}).join('');
 
 kinds();grid();
+/* a link can open one questionnaire: compared.html#q=29 */
+{const m=/^#q=(\d+)$/.exec(location.hash);if(m&&D.surveys[+m[1]])openRow(+m[1])}
 </script>
 </body></html>
 """
@@ -329,7 +362,7 @@ def render():
                      "wording is, and whether its questions can tell refugees and internally "
                      "displaced people apart."))
             .replace("__EGRISSFOOT__", EG.sitefoot(
-                "The same record as the "
+                "Summarised in the "
                 '<a href="https://mitrovif.github.io/egriss-portal/#idq">EGRISS portal</a> '
                 "&middot; ratings are one coder&rsquo;s judgement &middot; "
                 '<a href="questions.html">build a questionnaire</a>'))

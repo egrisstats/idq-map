@@ -82,8 +82,8 @@ PAGES = [
      "Reference — Questionnaires compared",
      "How 33 questionnaires already used or drafted ask the 13 identification questions: "
      "which questions each one asks, how close the wording is to the EGRISS question, and "
-     "whether its questions can tell refugees and internally displaced people apart. "
-     "The same record as the EGRISS portal.",
+     "whether its questions can tell refugees and internally displaced people apart, "
+     "with each question as printed in the original questionnaire.",
      "Open the comparison grid"),
     ("idq_testing_findings.html", "findings.html",
      "Testing — What cognitive testing found (mock-up)",
@@ -328,6 +328,12 @@ def main():
             break
     cards[0] = cards[0].replace('href="index.html"', 'href="map.html"')
     (SITE / "index.html").write_text(INDEX.replace("__CARDS__", "\n".join(cards)))
+
+    # the questions as printed in the original questionnaires, shown by compared.html
+    ex = ROOT / "data" / "excerpts"
+    if ex.exists():
+        shutil.copytree(ex, SITE / "excerpts")
+        print(f"  excerpts/                    {sum(1 for _ in ex.rglob('*.jpg'))} page crops")
 
     for src, why in HELD_BACK.items():
         print(f"  HELD BACK: {src} - {why}")
