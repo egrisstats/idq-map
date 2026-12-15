@@ -3,7 +3,7 @@ What cognitive testing found: the findings page (a mock-up).
 
 WHAT THIS PAGE IS
 The 19 identification questions as they were tested in Kenya (Kakuma) and
-Nigeria (Benue), the wording changes drafted from that testing, and the
+Nigeria (Benue), a first read of the first Rwanda (Mahama) session, the wording changes drafted from that testing, and the
 evidence behind each change. It is a MOCK-UP: the proposed wording has not been
 reviewed by the cognitive testing specialist and has not been tested, and the
 Nigeria findings are an AI draft from machine transcripts. The page says so in
@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "findings_page.html"
 NAME = "idq_testing_findings.html"
 
-ID_PATTERNS = r"\b(?:EN|SW|FR)_[0-9a-f]{6,}\b|\bO[CD]\d\d\b|\bUS\d\d\b|\bGO\d\d\b"
+ID_PATTERNS = r"\b(?:EN|SW|FR|RW|AR)_[0-9a-f]{6,}\b|\bO[CD]\d\d\b|\bUS\d\d\b|\bGO\d\d\b|\bRW\d\d\b"
 
 
 def check(html):
