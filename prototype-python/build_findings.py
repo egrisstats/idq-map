@@ -55,7 +55,7 @@ def render():
                 eyebrow="Testing · Mock-up",
                 title="How the questions held up in testing",
                 lede="All 19 questions of the module, in 8 blocks and in the order they were "
-                     "asked. Each shows the wording that was tested in Kenya and Nigeria, the "
+                     "asked. Each shows the wording that was tested in Kenya, Nigeria and Rwanda, the "
                      "changes drafted from testing, and the evidence for them. Numbers are "
                      "small: they show where to look, not how often it would happen in a survey."))
             .replace("__EGRISSFOOT__", EG.sitefoot(
