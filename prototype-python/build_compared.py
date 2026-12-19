@@ -39,7 +39,7 @@ import egriss_theme as EG
 
 HERE = Path(__file__).resolve().parent
 NAME = "idq_questionnaires_compared.html"
-PORTAL_URL = "https://mitrovif.github.io/egriss-portal/"
+PORTAL_URL = "https://egrisstats.github.io/egriss-portal/"
 
 # Topics the bank also records that are related to identification but are not
 # among the 13 questions of the module. Plain names, as on the findings page.
@@ -250,7 +250,7 @@ __EGRISSMAST__
 <li>&ldquo;Who can be identified&rdquo; follows from which questions are present. It does not say the questionnaire was designed for that purpose, or that it produces a correct count.</li>
 <li>A questionnaire that does not ask a question may still cover the topic another way, for example through the sampling frame or a registration list.</li>
 <li>Where the original questionnaire is in our files, each question is also shown as printed: a crop of the page, or the cells of the original spreadsheet or document. Open a questionnaire by its name to see them.</li>
-<li>The country maps are in the <a href="https://mitrovif.github.io/egriss-portal/#idq">EGRISS portal</a>, which shows a summary of this record and links here.</li>
+<li>The country maps are in the <a href="https://egrisstats.github.io/egriss-portal/#idq">EGRISS portal</a>, which shows a summary of this record and links here.</li>
 </ul>
 </div>
 __EGRISSFOOT__
@@ -363,7 +363,7 @@ def render():
                      "displaced people apart."))
             .replace("__EGRISSFOOT__", EG.sitefoot(
                 "Summarised in the "
-                '<a href="https://mitrovif.github.io/egriss-portal/#idq">EGRISS portal</a> '
+                '<a href="https://egrisstats.github.io/egriss-portal/#idq">EGRISS portal</a> '
                 "&middot; ratings are one coder&rsquo;s judgement &middot; "
                 '<a href="questions.html">build a questionnaire</a>'))
             .replace("__DATA__", blob)), d

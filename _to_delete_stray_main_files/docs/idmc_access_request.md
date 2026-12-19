@@ -66,7 +66,7 @@ Aggregated derivatives only — country and admin1 level shares by cause, and
 per-country recommendations for enumerator support material. No IDMC records are
 redistributed. IDMC is cited on every output, and the code is open at
 https://github.com/mitrovif/idq-map with an accompanying prototype at
-https://mitrovif.github.io/idq-map/, so your team can see exactly how the figures
+https://egrisstats.github.io/idq-map/, so your team can see exactly how the figures
 are used before granting anything.
 
 **One observation we would value your view on**

@@ -196,7 +196,7 @@ def masthead(here="", eyebrow="", title="", lede="", home="index.html"):
         cur = ' aria-current="page"' if href == here else ""
         items.append('<a href="%s"%s>%s</a>' % (href, cur, label))
     # first in the row: the way back to the portal, where this site is the ID Questions layer
-    nav = ('<a href="https://mitrovif.github.io/egriss-portal/#idq">\u2190 EGRISS portal</a>'
+    nav = ('<a href="https://egrisstats.github.io/egriss-portal/#idq">\u2190 EGRISS portal</a>'
            + "".join(items))
     hero = ""
     if title:
