@@ -3,7 +3,8 @@ What cognitive testing found: the findings page (a mock-up).
 
 WHAT THIS PAGE IS
 The 19 identification questions as they were tested in Kenya (Kakuma) and
-Nigeria (Benue), a first read of the first Rwanda (Mahama) session, the wording changes drafted from that testing, and the
+Nigeria (Benue), a first read of the first Rwanda (Mahama) session and of the
+first Brazil (Foz do Iguacu) session, the wording changes drafted from that testing, and the
 evidence behind each change. It is a MOCK-UP: the proposed wording has not been
 reviewed by the cognitive testing specialist and has not been tested, and the
 Nigeria findings are an AI draft from machine transcripts. The page says so in
@@ -33,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "findings_page.html"
 NAME = "idq_testing_findings.html"
 
-ID_PATTERNS = r"\b(?:EN|SW|FR|RW|AR)_[0-9a-f]{6,}\b|\bO[CD]\d\d\b|\bUS\d\d\b|\bGO\d\d\b|\bRW\d\d\b"
+ID_PATTERNS = r"\b(?:EN|SW|FR|RW|AR)_[0-9a-f]{6,}\b|\bO[CD]\d\d\b|\bUS\d\d\b|\bGO\d\d\b|\bRW\d\d\b|\bBRS?\d\d\b"
 
 
 def check(html):
@@ -55,7 +56,7 @@ def render():
                 eyebrow="Testing · Mock-up",
                 title="How the questions held up in testing",
                 lede="All 19 questions of the module, in 8 blocks and in the order they were "
-                     "asked. Each shows the wording that was tested in Kenya, Nigeria and Rwanda, the "
+                     "asked. Each shows the wording that was tested in Kenya, Nigeria, Rwanda and Brazil, the "
                      "changes drafted from testing, and the evidence for them. Numbers are "
                      "small: they show where to look, not how often it would happen in a survey."))
             .replace("__EGRISSFOOT__", EG.sitefoot(
