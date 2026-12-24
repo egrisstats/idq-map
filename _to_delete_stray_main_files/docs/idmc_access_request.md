@@ -18,10 +18,10 @@ Dear IDMC Data and Information team,
 
 I would like to request an API key (`client_id`) for the IDMC APIs.
 
-**Name:** Filip Mitrovic
+**Name:** [your name]
 **Affiliation:** Expert Group on Refugee, IDP and Statelessness Statistics (EGRISS), hosted by UNHCR
 **Role:** [your title]
-**Email:** fmitrovic27@gmail.com
+**Email:** [your work email]
 
 **What we are building**
 
@@ -85,9 +85,9 @@ hear about it, and would be glad to share our findings with your team either way
 Thank you for considering the request.
 
 Kind regards,
-Filip Mitrovic
+[your name]
 EGRISS Secretariat, hosted by UNHCR
-fmitrovic27@gmail.com
+[your work email]
 
 ---
 

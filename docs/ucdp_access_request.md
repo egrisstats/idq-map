@@ -16,10 +16,10 @@ Hello,
 
 I am writing to request an access token for the UCDP API.
 
-**Name:** Filip Mitrovic
+**Name:** [your name]
 **Affiliation:** Expert Group on Refugee, IDP and Statelessness Statistics (EGRISS), hosted by UNHCR
 **Role:** [your title]
-**Email:** fmitrovic27@gmail.com
+**Email:** [your work email]
 
 **Project / intended use:**
 
@@ -64,7 +64,7 @@ Outputs will be published openly with full UCDP citation, and the code shared wi
 participating national statistical offices.
 
 Kind regards,
-Filip Mitrovic
+[your name]
 EGRISS Project Task Team
 
 ---
